@@ -4,6 +4,24 @@ A collection of Script Macros for FoundryVTT. Currently featuring a Wild Magic S
 
 ---
 
+## ⭐ Recommended: install the Wild Magic Surge Tracker as a module
+
+The tracker is also available as a Foundry module that **runs automatically for every player**. No setup macro, and it survives page refreshes. It also resets the surge pool on long rests.
+
+In Foundry: **Add-on Modules → Install Module**, paste into **Manifest URL**:
+
+```
+https://github.com/mxjtd/foundryvtt-macros/releases/latest/download/module.json
+```
+
+Then enable it in your world and enter the character's name under **Configure Settings → Wild Magic Surge Tracker**. Full details are in [`wild-magic-surge/README.md`](wild-magic-surge/README.md).
+
+> If you switch to the module, stop running the Setup macro below, or every spell will post two check cards.
+
+The macros below still work, but the **Setup macro must be run by the player who owns the Wild Magic character**, on their own screen, every session and after any refresh. The surge check and Roll button only work on the screen that ran it.
+
+---
+
 ## Wild Magic Surge Tracker
 
 Automates a **building surge pool** mechanic for Wild Magic characters in the **dnd5e** system.
