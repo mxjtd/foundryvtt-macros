@@ -1,0 +1,95 @@
+/* Wild Magic Surge Tracker chat cards */
+
+.wms-card {
+  border-radius: 8px;
+  padding: 10px;
+  font-family: serif;
+}
+
+.wms-card p {
+  margin: 4px 0;
+}
+
+.wms-center {
+  text-align: center;
+}
+
+.wms-check {
+  border: 2px solid #334466;
+  background: #0a0f1a;
+  color: #aabbdd;
+}
+
+.wms-check h3 {
+  color: #7799cc;
+  margin: 0 0 6px 0;
+}
+
+.wms-surge {
+  border: 2px solid #8b0000;
+  background: #1a0000;
+  color: #ffcccc;
+  padding: 12px;
+}
+
+.wms-surge h2 {
+  color: #ff4444;
+  margin: 0 0 6px 0;
+}
+
+.wms-surge hr {
+  border-color: #8b0000;
+  margin: 6px 0;
+}
+
+.wms-effect {
+  font-style: italic;
+}
+
+.wms-muted {
+  color: #8899bb;
+}
+
+.wms-surge .wms-muted {
+  color: #886666;
+}
+
+.wms-small {
+  font-size: 0.85em;
+  margin-top: 10px;
+}
+
+.wms-safe {
+  color: #88cc88;
+}
+
+.wms-extreme {
+  color: #ff4444;
+}
+
+.wms-moderate {
+  color: #ffaa44;
+}
+
+.wms-nuisance {
+  color: #aaccff;
+}
+
+.wms-button-slot {
+  margin-top: 10px;
+}
+
+.wms-roll {
+  background: #1a3366;
+  color: #aaccff;
+  border: 1px solid #4466aa;
+  border-radius: 4px;
+  padding: 6px 18px;
+  font-size: 1em;
+  cursor: pointer;
+}
+
+.wms-roll:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
