@@ -10,6 +10,15 @@ The module version of the Wild Magic Surge macros. Once installed, it **runs on 
 - **Long rests reset the pool automatically** (can be turned off in settings).
 - Uses the **same saved counter** as the old macros, so the current pool carries over.
 
+### GM tools (v1.1)
+- **✏️ Edit Pool**: on every surge-tracker chat card, GM only. Opens a small window to set the pool. The next roll uses the new value, even if the check card was already posted.
+- **🔁 Reroll Surge**: on surge results, GM only. Rolls a new table row and severity. The old card is faded and marked "Rerolled by the GM", and the pool stays at 1.
+
+### Surge log (v1.1)
+- Every surge is added to a journal called **Wild Magic Surge Log**, with **one page per character**: the date, table row, severity, and effect. GM rerolls are logged as well.
+- The journal is created automatically on the first surge and is **GM-only**. Change its ownership if you want players to see it.
+- The log is written by the GM's screen, so **the GM needs to be logged in** for entries to be recorded. Turn it off in settings if you don't want it.
+
 ## Install
 
 ### Option A: Manifest URL (recommended)
@@ -28,10 +37,14 @@ https://github.com/mxjtd/foundryvtt-macros/releases/latest/download/module.json
 2. **Game Settings → Configure Settings → Wild Magic Surge Tracker**: enter the character's exact name in **Wild Magic characters** (for example, `Fezzini The Magnificent`). Separate multiple names with commas.
 3. **Delete or stop running the old Setup macro.** If both run, every spell posts two cards.
 
-## Manual reset (optional)
-Long rests reset automatically. To reset by hand, make a Script macro:
+## Macros (optional)
+Long rests reset the pool automatically, and the GM can edit it from any chat card. If you also want hotbar macros, make Script macros with one of these lines:
 ```js
+// Reset the pool to 1
 game.modules.get("wild-magic-surge").api.reset("Fezzini The Magnificent");
+
+// Open the Edit Pool window
+game.modules.get("wild-magic-surge").api.editPool("Fezzini The Magnificent");
 ```
 
 ## Changing the surge table
@@ -40,3 +53,7 @@ Edit `scripts/surge-table.js`. Each row is `[extreme, moderate, nuisance]`.
 ## Compatibility
 - Foundry VTT v13–v14
 - dnd5e 5.x and later (uses the `dnd5e.preUseActivity` and `dnd5e.restCompleted` hooks)
+
+## Changelog
+- **1.1.0**: GM **Edit Pool** and **Reroll Surge** buttons on chat cards. Automatic **surge log** journal. The surge check now uses the pool at roll time, so GM edits count right away.
+- **1.0.0**: First module release. Auto-runs for every player, with a Roll button for the character's owner, configurable characters, and long-rest reset.
