@@ -6,6 +6,11 @@ const MODULE_ID = "wild-magic-surge";
 const FLAG_SCOPE = "world";
 const FLAG_KEY = "wildMagicSurgeCounter";
 
+// Global Progress Clocks integration
+const CLOCKS_MODULE_ID = "global-progress-clocks";
+const CLOCKS_SETTING_KEY = `${CLOCKS_MODULE_ID}.activeClocks`;
+const CLOCK_MAX = 20; // 20 slices: filled slices / 20 = the exact chance to surge
+
 const LOG_JOURNAL_NAME = "Wild Magic Surge Log";
 const LOG_TEMPLATE = `
 <p>Every Wild Magic Surge, logged automatically by the Wild Magic Surge Tracker.</p>
@@ -28,7 +33,8 @@ Hooks.once("init", () => {
     scope: "world",
     config: true,
     type: String,
-    default: ""
+    default: "",
+    onChange: () => syncAllClocks()
   });
 
   game.settings.register(MODULE_ID, "autoReset", {
@@ -48,14 +54,26 @@ Hooks.once("init", () => {
     type: Boolean,
     default: true
   });
+
+  game.settings.register(MODULE_ID, "poolClock", {
+    name: "Show the surge pool as a clock",
+    hint: "Requires the Global Progress Clocks module. Each Wild Magic character gets a 20-slice clock that fills as their surge pool grows (filled slices out of 20 = their chance to surge). The GM can click the clock to change the pool. The GM must be logged in for the clock to update.",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => syncAllClocks()
+  });
 });
 
 Hooks.once("ready", () => {
-  game.modules.get(MODULE_ID).api = { getPool, setPool, reset, editPool, isWildMagicActor };
+  game.modules.get(MODULE_ID).api = { getPool, setPool, reset, editPool, isWildMagicActor, syncAllClocks };
 
   if (game.user.isGM && !wildMagicNames().length) {
     ui.notifications.warn("Wild Magic Surge | No characters set. Add them in Game Settings → Configure Settings → Wild Magic Surge Tracker.");
   }
+
+  syncAllClocks();
 });
 
 // =============================================================
@@ -71,6 +89,14 @@ function wildMagicNames() {
 
 function isWildMagicActor(actor) {
   return !!actor && wildMagicNames().includes(actor.name.trim().toLowerCase());
+}
+
+function wildMagicActors() {
+  return game.actors.filter(actor => isWildMagicActor(actor));
+}
+
+function isActiveGM() {
+  return !!game.users?.activeGM?.isSelf;
 }
 
 function getPool(actor) {
@@ -341,7 +367,7 @@ Hooks.on("createChatMessage", (message) => {
   const data = message.flags?.[MODULE_ID];
   if (data?.type !== "surge") return;
   if (!game.settings.get(MODULE_ID, "surgeLog")) return;
-  if (!game.users.activeGM?.isSelf) return;
+  if (!isActiveGM()) return;
   logQueue = logQueue
     .then(() => appendToLog(data))
     .catch(err => console.error("Wild Magic Surge | Couldn't write the surge log:", err));
@@ -406,3 +432,87 @@ async function reset(actorOrName) {
     flags: { [MODULE_ID]: { type: "reset", actorUuid: actor.uuid } }
   });
 }
+
+// =============================================================
+// 7. Global Progress Clocks: show each surge pool as a clock.
+//    Only the active GM's screen writes, in both directions:
+//      pool changed  → update the clock
+//      clock clicked → update the pool
+//    Each side only writes when the values differ, so they can't loop.
+// =============================================================
+
+let clockQueue = Promise.resolve();
+
+function queueClockWork(work) {
+  clockQueue = clockQueue
+    .then(work)
+    .catch(err => console.error("Wild Magic Surge | Clock sync failed:", err));
+  return clockQueue;
+}
+
+function clocksEnabled() {
+  return game.settings.get(MODULE_ID, "poolClock")
+    && !!game.modules.get(CLOCKS_MODULE_ID)?.active
+    && !!game.settings.settings.get(CLOCKS_SETTING_KEY);
+}
+
+function clockIdFor(actor) {
+  return `wms-${actor.id}`;
+}
+
+function readClocks() {
+  return foundry.utils.deepClone(game.settings.get(CLOCKS_MODULE_ID, "activeClocks") ?? {});
+}
+
+function clampClock(value) {
+  return Math.min(Math.max(Math.round(Number(value) || 0), 1), CLOCK_MAX);
+}
+
+// Pool → clock (creates the clock if it doesn't exist yet)
+async function pushPoolToClock(actor) {
+  const clocks = readClocks();
+  const id = clockIdFor(actor);
+  const value = clampClock(getPool(actor));
+  const clock = clocks[id];
+
+  if (!clock) {
+    clocks[id] = { id, type: "clock", name: `${actor.name}: Wild Magic`, max: CLOCK_MAX, value, private: false };
+  } else if (clock.value !== value || clock.max !== CLOCK_MAX) {
+    clocks[id] = { ...clock, max: CLOCK_MAX, value };
+  } else {
+    return;
+  }
+  await game.settings.set(CLOCKS_MODULE_ID, "activeClocks", clocks);
+}
+
+// Clock → pool
+async function pullClocksToPools() {
+  const clocks = game.settings.get(CLOCKS_MODULE_ID, "activeClocks") ?? {};
+  for (const actor of wildMagicActors()) {
+    const clock = clocks[clockIdFor(actor)];
+    if (!clock) continue;
+    const fromClock = clampClock(clock.value);
+    if (fromClock !== getPool(actor)) await setPool(actor, fromClock);
+    // If the GM clicked the clock down to 0, put it back at the pool's minimum of 1.
+    if (clock.value !== fromClock) await pushPoolToClock(actor);
+  }
+}
+
+function syncAllClocks() {
+  if (!isActiveGM() || !clocksEnabled()) return;
+  for (const actor of wildMagicActors()) queueClockWork(() => pushPoolToClock(actor));
+}
+
+Hooks.on("updateActor", (actor, changes) => {
+  if (!isActiveGM() || !clocksEnabled() || !isWildMagicActor(actor)) return;
+  if (foundry.utils.getProperty(changes, `flags.${FLAG_SCOPE}.${FLAG_KEY}`) === undefined) return;
+  queueClockWork(() => pushPoolToClock(actor));
+});
+
+function onClockSettingChanged(setting) {
+  if (setting.key !== CLOCKS_SETTING_KEY) return;
+  if (!isActiveGM() || !clocksEnabled()) return;
+  queueClockWork(() => pullClocksToPools());
+}
+Hooks.on("createSetting", onClockSettingChanged);
+Hooks.on("updateSetting", onClockSettingChanged);

@@ -19,6 +19,13 @@ The module version of the Wild Magic Surge macros. Once installed, it **runs on 
 - The journal is created automatically on the first surge and is **GM-only**. Change its ownership if you want players to see it.
 - The log is written by the GM's screen, so **the GM needs to be logged in** for entries to be recorded. Turn it off in settings if you don't want it.
 
+### Surge pool clock (v1.2)
+Requires the [Global Progress Clocks](https://foundryvtt.com/packages/global-progress-clocks) module.
+- Each Wild Magic character gets a **20-slice clock** named "*Name*: Wild Magic" that fills as their surge pool grows. **Filled slices out of 20 is their exact chance to surge** on the next cast.
+- It's **two-way**: the GM can click the clock (left to add, right to remove) to change the pool. The pool can't go below 1, so clicking down to 0 puts it back at 1.
+- The clock is created automatically when the GM loads the world. You can rename it, recolor it, or move it in the clock panel, and the link still works. If you delete it, it comes back on the next pool change.
+- The GM's screen does the syncing, so **the GM needs to be logged in**. Turn it off with **Show the surge pool as a clock** in settings. Turning it off leaves the existing clock in place, so delete it from the panel if you don't want it.
+
 ## Install
 
 ### Option A: Manifest URL (recommended)
@@ -55,5 +62,6 @@ Edit `scripts/surge-table.js`. Each row is `[extreme, moderate, nuisance]`.
 - dnd5e 5.x and later (uses the `dnd5e.preUseActivity` and `dnd5e.restCompleted` hooks)
 
 ## Changelog
+- **1.2.0**: **Surge pool clock** via Global Progress Clocks, two-way (click the clock to change the pool).
 - **1.1.0**: GM **Edit Pool** and **Reroll Surge** buttons on chat cards. Automatic **surge log** journal. The surge check now uses the pool at roll time, so GM edits count right away.
 - **1.0.0**: First module release. Auto-runs for every player, with a Roll button for the character's owner, configurable characters, and long-rest reset.
