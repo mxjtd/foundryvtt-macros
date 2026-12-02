@@ -2,7 +2,7 @@
   "id": "wild-magic-surge",
   "title": "Wild Magic Surge Tracker",
   "description": "A building surge pool for Wild Magic characters in dnd5e. Every spell cast prompts a d20 check against a growing threshold; a surge rolls on a 100-row, three-severity table.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "authors": [
     {
       "name": "mxjtd",
@@ -32,5 +32,5 @@
   ],
   "url": "https://github.com/mxjtd/foundryvtt-macros",
   "manifest": "https://github.com/mxjtd/foundryvtt-macros/releases/latest/download/module.json",
-  "download": "https://github.com/mxjtd/foundryvtt-macros/releases/download/v1.0.0/wild-magic-surge.zip"
+  "download": "https://github.com/mxjtd/foundryvtt-macros/releases/download/v1.1.0/wild-magic-surge.zip"
 }
